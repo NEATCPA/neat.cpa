@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Signing Documents in Encyro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, calm help for clients of all ages
+   IDEA the firm's own instruction card: black type, mint square marks, nothing extra
+   PICTURE the signing path as a row of chips, then a small drawing of each real screen beside its step
+   COLOUR white ground, near-black ink, Neat mint accent; deep charcoal at night
+   TYPE Outfit for headings + Inter for text, large and easy to read
+   LAYOUT title and route on top; each step = text left, screen drawing right; fallback and contact band last */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121514);--ink:light-dark(#111413,#eef2f0);--soft:light-dark(#4b5350,#aab4b0);--line:light-dark(#e3e8e6,#2a302e);--mint:light-dark(#3fc9a0,#5fdcb5);--mintbg:light-dark(#e9f9f3,#16302a);--panel:light-dark(#f6f8f7,#1a1e1d);--scr:light-dark(#eef1f5,#1d2226);--navy:#14234a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+.wrap{max-width:980px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:1px solid var(--line);padding-block:18px}
+.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.word{font-family:Outfit,sans-serif;font-weight:700;font-size:30px;letter-spacing:-.03em}
+.word i{display:inline-block;width:.24em;height:.24em;background:var(--mint);margin-left:.04em}
+.tag{color:var(--soft);font-size:14px}
+</style>
+<header class="band top"><div class="wrap brand">
+  <span class="word">Neat<i></i></span>
+  <span class="tag">CPA | Tax &amp; Advisory</span>
+</div></header>
+
+<style>
+.hero h1{font-size:clamp(32px,5vw,48px);text-wrap:balance;max-width:17ch}
+.lede{color:var(--soft);font-size:18px;max-width:62ch;margin:14px 0 0}
+.route{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative}
+.route::before{content:"";position:absolute;left:10%;right:10%;top:36px;height:4px;background:var(--mint);border-radius:2px}
+.route li{text-align:center;position:relative}
+.route a{color:inherit;text-decoration:none;display:block}
+.stop{width:72px;height:72px;margin:0 auto;border-radius:18px;background:var(--bg);border:2px solid var(--ink);display:grid;place-items:center;position:relative}
+.stop svg{width:36px;height:36px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stop b{position:absolute;top:-10px;right:-10px;width:26px;height:26px;background:var(--mint);color:#0d201a;font:600 14px/26px Inter,sans-serif;border-radius:6px}
+.route span{display:block;margin-top:10px;font-weight:600;font-size:15px;line-height:1.3}
+.need{margin-top:34px;background:var(--panel);border-radius:14px;padding:18px 22px}
+.need h2{font-size:20px;margin-bottom:6px}
+.need ul{margin:0;padding-left:1.2em}
+@media(max-width:560px){.stop{width:50px;height:50px;border-radius:12px}.stop svg{width:26px;height:26px}.stop b{width:22px;height:22px;font-size:12px;line-height:22px;top:-8px;right:-8px}.route::before{top:25px}.route span{font-size:12px}}
+</style>
+<style>
+.hero h1{font-size:clamp(32px,5vw,48px);text-wrap:balance;max-width:17ch}
+.lede{color:var(--soft);font-size:18px;max-width:62ch;margin:14px 0 0}
+.need{margin-top:30px;background:var(--panel);border-radius:14px;padding:18px 22px}
+.need h2{font-size:20px;margin-bottom:6px}
+.need ul{margin:0;padding-left:1.2em}
+.path{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:26px;font-weight:600}
+.path span{background:var(--bg);border:2px solid var(--ink);border-radius:10px;padding:8px 14px;white-space:nowrap}
+.path span.go{background:var(--mint);border-color:var(--mint);color:#0d201a}
+.path i{font-style:normal;color:var(--soft)}
+.dlg{padding:14px;font-size:12px;text-align:center}
+.dlg h4{font:600 16px Outfit,sans-serif;margin:0 0 8px;color:#14234a}
+.dlg p{margin:0 0 10px;color:#333;text-align:left}
+.row2{display:flex;gap:8px}
+.row2 span{flex:1}
+.sigbox{display:inline-block;background:#f4f76a;border:1.5px solid #d4a017;padding:6px 30px 6px 8px;color:#888;font-size:12px}
+.tabs3{display:flex;justify-content:space-around;border-bottom:1px solid #e1e4ea;margin-bottom:10px;font-size:12px}
+.tabs3 span{padding:4px 6px}
+.tabs3 .on{border-bottom:2px solid #3b5bdb;font-weight:600}
+.styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:10px}
+.styles span{border:1px solid #dfe3e8;border-radius:5px;padding:6px 2px;font:italic 13px Georgia,serif;color:#2b3a99;white-space:nowrap;overflow:hidden}
+.styles span:first-child{border-color:#14234a}
+.done{padding:16px;text-align:center;font-size:12px}
+.done .ck{width:26px;height:26px;border-radius:50%;background:#2fb36b;color:#fff;display:inline-grid;place-items:center;font-weight:700}
+.done h4{font:600 17px Outfit,sans-serif;margin:6px 0 10px;color:#14234a}
+.done .ok{background:#eaf7ee;border:1px dashed #7cc89a;border-radius:8px;padding:8px;margin-bottom:10px}
+</style>
+<section class="band hero"><div class="wrap">
+  <h1>How to sign your documents electronically</h1>
+  <p class="lede">We send documents that need your signature, such as engagement letters and IRS e-file authorization forms (Form 8879), through Encyro, a secure service for electronic signatures. Signing takes just a few minutes, and there's nothing to print, scan or send back.</p>
+  <div class="path" aria-label="The signing steps">
+    <span>Review and Sign</span><i>→</i><span>I agree</span><i>→</i><span>Review</span><i>→</i><span>Sign</span><i>→</i><span class="go">Submit</span>
+  </div>
+  <div class="need">
+    <h2>Before you start</h2>
+    <ul>
+      <li>A computer is easiest, but you can sign on a phone or tablet too.</li>
+      <li>Filing jointly? Each spouse receives their own email from us and signs separately. The documents are complete once you've both signed.</li>
+      <li>Please review each document in its entirety before signing.</li>
+    </ul>
+  </div>
+</div></section>
+
+<style>
+.steps{list-style:none;padding:0;margin:0}
+.step{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,.95fr);gap:18px 28px;padding:34px 0;border-top:1px solid var(--line);scroll-margin-top:16px}
+.step:first-child{border-top:0;padding-top:0}
+.num{width:44px;height:44px;border-radius:10px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:600 20px Outfit,sans-serif}
+.step h3{font-size:24px;margin:6px 0 10px}
+.step p{margin:0 0 10px}
+.step ol,.step ul{margin:0 0 10px;padding-left:1.25em}
+.step li{margin-bottom:6px}
+.sub{font-weight:600;margin:14px 0 4px}
+.key{background:var(--mintbg);border-left:4px solid var(--mint);border-radius:8px;padding:12px 16px;font-weight:600;margin-top:12px}
+.tip{color:var(--soft);font-size:15px}
+kbd{font:500 14px Inter,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--panel);white-space:nowrap}
+.ui{font-weight:600;white-space:nowrap}
+@media(max-width:820px){.step{grid-template-columns:44px minmax(0,1fr)}.step>.shot{grid-column:2}}
+@media(max-width:480px){.step{grid-template-columns:minmax(0,1fr)}.step>.shot{grid-column:1}}
+/* screen drawings */
+.shot{background:var(--scr);border:1px solid var(--line);border-radius:14px;padding:14px;align-self:start;font-family:Inter,sans-serif;color:#111;position:relative}
+.cap{font-size:13px;color:var(--soft);margin:8px 2px 0}
+.win{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.12);overflow:hidden}
+.mailhead{padding:10px 12px;border-bottom:1px solid #e6e8ec;font-size:13px;line-height:1.4}
+.mailhead b{display:block;font-size:14px}
+.mailhead span{color:#5c6470}
+.mailbody{text-align:center;padding:16px 12px 18px;font-size:13px;color:#333}
+.nlogo{font:700 26px Outfit,sans-serif;letter-spacing:-.03em;color:#111}
+.nlogo i{display:inline-block;width:6px;height:6px;background:#3fc9a0;margin-left:1px}
+.access{display:inline-block;margin-top:10px;background:#8ee8cc;color:#fff;font-weight:600;padding:8px 16px;border-radius:3px;font-size:14px}
+.ring{outline:3px solid #ff7a1a;outline-offset:3px;border-radius:6px}
+.login{padding:16px 16px 18px;font-size:13px}
+.login h4{font:600 18px Outfit,sans-serif;text-align:center;margin:0 0 12px;color:#14234a}
+.fld{border:1px solid #d5d9e0;border-radius:6px;padding:7px 9px;margin:3px 0 10px;color:#666;font-size:13px}
+.btnn{background:var(--navy);color:#fff;text-align:center;padding:8px;border-radius:6px;font-weight:600}
+.forgot{color:#e8821e;margin-top:10px;font-size:12px}
+.msg{padding:12px;font-size:13px}
+.msg .t{font-weight:600;font-size:14px}
+.att{display:flex;border:1px solid #dfe3e8;border-radius:8px;margin-top:12px;max-width:290px}
+.att .f{flex:1;padding:8px 10px;font-size:13px;line-height:1.35}
+.att .f small{color:#6b7280}
+.att .b{border-left:1px solid #dfe3e8;display:grid;grid-template-rows:1fr 1fr;width:54px;font-size:12px;text-align:center}
+.att .b div{display:grid;place-items:center}
+.att .b div+div{border-top:1px solid #dfe3e8}
+.att svg{width:16px;height:16px;stroke:#111;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.app{display:grid;grid-template-columns:96px minmax(0,1fr);font-size:12px;min-height:200px}
+.side{background:#f7f8fa;border-right:1px solid #e6e8ec;padding:10px 8px}
+.side div{padding:5px 6px;border-radius:5px;color:#4a5262}
+.side .on{font-weight:700;color:#14234a}
+.main{padding:10px}
+.fh{font:600 16px Outfit,sans-serif;color:#111}
+.tabs{display:flex;gap:10px;margin:8px 0;flex-wrap:wrap;color:#4a5262}
+.tabs .on{color:#14234a;font-weight:700;border-bottom:2px solid #14234a}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts span{border:1px solid #d5d9e0;border-radius:5px;padding:3px 7px;background:#fff;white-space:nowrap}
+.card{border:1px solid #e1e4ea;border-radius:8px;padding:10px;margin-top:10px;width:150px}
+.card small{color:#6b7280}
+.up{padding:12px;font-size:12px}
+.drop{border:1.5px dashed #b8bec8;border-radius:8px;padding:12px;text-align:center;color:#333}
+.ob{border:1px solid #d5d9e0;border-radius:6px;padding:8px 12px;text-align:center;flex:1}
+.org{margin-top:10px;background:var(--panel);border-radius:14px;padding:22px 24px}
+.org h3{font-size:22px;margin-bottom:8px}
+.org p{margin:0 0 10px;max-width:70ch}
+.org ol{margin:0;padding-left:1.25em}
+.org li{margin-bottom:6px}
+</style>
+<section class="band" style="padding-top:8px"><div class="wrap">
+  <ol class="steps">
+
+    <li class="step" id="s1"><div class="num">1</div><div>
+      <h3>Open our email</h3>
+      <p>Look for an email from <strong>Neat CPA (Neat CPA) via Encyro</strong>, with a subject that tells you what's ready, such as <span class="ui">“Your 2026 Engagement Letter is Ready.”</span></p>
+      <ol>
+        <li>Open the email.</li>
+        <li>Click the green <span class="ui">Review and Sign</span> button.</li>
+      </ol>
+      <p class="tip">The link expires on the date shown in the email. If it has expired, call or email us and we'll send a new one. Don't see the email? Check your spam or junk folder.</p>
+    </div>
+    <div class="shot" aria-hidden="true">
+      <div class="win">
+        <div class="mailhead"><b>Your 2026 Engagement Letter is Ready</b><span>Neat CPA (Neat CPA) via Encyro</span></div>
+        <div class="mailbody"><div class="nlogo">Neat<i></i></div>
+          <div style="margin-top:6px">Your signature or input is requested. Please click below to review and sign or fill:</div>
+          <span class="access ring">Review and Sign</span></div>
+      </div>
+      <p class="cap">The email you'll receive</p>
+    </div></li>
+
+    <li class="step" id="s2"><div class="num">2</div><div>
+      <h3>Log in or create a password</h3>
+      <p>If Encyro asks you to sign in:</p>
+      <ul>
+        <li><strong>First time:</strong> create a password when asked. Keep it handy, because you'll use the same login to send us your tax documents and to sign your return.</li>
+        <li><strong>Used Encyro before:</strong> enter your password and click <span class="ui">Log In</span>. Forgot it? Click <span class="ui">Forgot your password?</span></li>
+      </ul>
+    </div>
+    <div class="shot" aria-hidden="true">
+      <div class="win login">
+        <h4>Log In</h4>
+        <div>Email address</div><div class="fld">you@example.com</div>
+        <div>Password</div><div class="fld">Enter your password</div>
+        <div class="btnn ring">Log In</div>
+        <div class="forgot">Forgot your password?</div>
+      </div>
+      <p class="cap">The sign-in screen for returning clients</p>
+    </div></li>
+
+    <li class="step" id="s2b"><div class="num">3</div><div>
+      <h3>Verify your identity (tax returns only)</h3>
+      <p>When you sign your IRS e-file authorization (Form 8879), Encyro asks you to confirm your identity before the documents open, usually with a code sent by text to your cell phone. Enter the code when asked. This is an IRS requirement for signing tax returns electronically.</p>
+      <p class="tip">Engagement letters don't need this step.</p>
+    </div><div></div></li>
+
+    <li class="step" id="s3"><div class="num">4</div><div>
+      <h3>Agree to sign electronically</h3>
+      <p>A window titled <span class="ui">Agree to Use Electronic Signatures?</span> appears over your documents. It explains that your electronic signature counts the same as a handwritten one.</p>
+      <ol>
+        <li>Click <span class="ui">I agree</span>.</li>
+      </ol>
+      <p class="tip">Prefer to sign on paper? Click <span class="ui">Download file(s)</span> instead. Print and sign, then mail it to us, drop it off at our office, or leave it in our secure drop box.</p>
+    </div>
+    <div class="shot" aria-hidden="true">
+      <div class="win dlg">
+        <h4>Agree to Use Electronic Signatures?</h4>
+        <p>If you agree to use electronic signatures, your electronic signature will be treated the same as a handwritten signature…</p>
+        <div class="row2"><span class="ob">Download file(s)</span><span class="btnn ring">I agree</span></div>
+      </div>
+      <p class="cap">Click I agree</p>
+    </div></li>
+
+    <li class="step" id="s4"><div class="num">5</div><div>
+      <h3>Review the documents</h3>
+      <p>Your documents open on screen. Please scroll through and read every page before signing. Use the <span class="ui">+</span> and <span class="ui">−</span> buttons at the top to make the text larger or smaller.</p>
+    </div>
+    <div class="shot" aria-hidden="true">
+      <svg viewBox="0 0 300 170" style="width:100%;height:auto;display:block">
+        <rect x="50" y="8" width="200" height="154" rx="6" fill="#fff" stroke="#c9ced6"/>
+        <text x="64" y="32" font-family="Outfit,sans-serif" font-weight="700" font-size="18" fill="#111">Neat.</text>
+        <rect x="64" y="42" width="172" height="1.5" fill="#111"/>
+        <rect x="64" y="54" width="150" height="5" rx="2" fill="#c3c8cf"/><rect x="64" y="64" width="166" height="5" rx="2" fill="#c3c8cf"/>
+        <rect x="64" y="74" width="120" height="5" rx="2" fill="#c3c8cf"/>
+        <rect x="64" y="90" width="70" height="6" rx="2" fill="#111"/>
+        <rect x="64" y="102" width="166" height="5" rx="2" fill="#c3c8cf"/><rect x="64" y="112" width="140" height="5" rx="2" fill="#c3c8cf"/>
+        <rect x="64" y="122" width="158" height="5" rx="2" fill="#c3c8cf"/><rect x="64" y="132" width="100" height="5" rx="2" fill="#c3c8cf"/>
+      </svg>
+      <p class="cap">Scroll through every page</p>
+    </div></li>
+
+    <li class="step" id="s5"><div class="num">6</div><div>
+      <h3>Add your signature</h3>
+      <ol>
+        <li>Click <span class="ui">Next</span> at the bottom of the screen. It takes you to the next yellow <span class="ui">Signature</span> box.</li>
+        <li>Click the yellow box. The <span class="ui">Add Signature</span> window opens with your name already typed in.</li>
+        <li>Choose a signature style and click <span class="ui">Use</span>. If you'd rather draw your signature with your mouse or finger, click the <span class="ui">Draw</span> tab.</li>
+      </ol>
+      <p>The date fills in automatically. If there's more than one place to sign, click <span class="ui">Next</span> again and repeat.</p>
+    </div>
+    <div class="shot" aria-hidden="true">
+      <div class="win dlg" style="text-align:left">
+        
+        <span class="sigbox ring">Signature</span>
+      </div>
+      <p class="cap">A yellow box where you sign</p>
+      <div class="win dlg" style="margin-top:14px">
+        <h4>Add Signature</h4>
+        <div class="tabs3"><span>Draw</span><span class="on">Type</span><span>Draw via phone</span></div>
+        <div class="fld" style="text-align:left">Your Name</div>
+        <div class="styles"><span>Your Name</span><span>Your Name</span><span>Your Name</span></div>
+        <div class="row2"><span class="ob">Cancel</span><span class="btnn ring">Use</span></div>
+      </div>
+      <p class="cap">Pick a style, then click Use</p>
+    </div></li>
+
+    <li class="step" id="s6"><div class="num">7</div><div>
+      <h3>Submit</h3>
+      <ol>
+        <li>Click <span class="ui">Submit</span> at the bottom of the screen. It stays gray until every required signature is complete.</li>
+        <li>A <span class="ui">Ready to submit?</span> window appears. Click <span class="ui">Submit</span> to finish, or <span class="ui">Keep reviewing</span> to go back.</li>
+      </ol>
+      <p class="key" style="font-weight:500">Once you click Submit, your signature is final and can't be undone.</p>
+    </div>
+    <div class="shot" aria-hidden="true">
+      <div class="win dlg">
+        <h4>Ready to submit?</h4>
+        <p>You cannot cancel the submission after clicking Submit.</p>
+        <div class="row2"><span class="ob">Keep reviewing</span><span class="btnn ring">Submit</span></div>
+      </div>
+      <p class="cap">Click Submit to finish</p>
+    </div></li>
+
+    <li class="step" id="s7"><div class="num">8</div><div>
+      <h3>You're done</h3>
+      <p>You'll see <span class="ui">Document completed</span>. Your signed documents come back to us automatically, and Encyro emails you a link to download your copy. You can also click <span class="ui">Download signed</span> to save a copy now.</p>
+      <p class="tip">Filing jointly? The documents show as complete once both spouses have signed from their own emails.</p>
+    </div>
+    <div class="shot" aria-hidden="true">
+      <div class="win done">
+        <span class="ck">✓</span>
+        <h4>Document completed</h4>
+        <div class="ok">Document was signed by:<br><strong>You</strong> and <strong>your spouse</strong></div>
+        <div class="row2"><span class="ob ring">Download signed</span><span class="ob">Go to my account</span></div>
+      </div>
+      <p class="cap">The confirmation screen</p>
+    </div></li>
+
+  </ol>
+</div></section>
+
+<style>
+.alt{background:var(--panel)}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,48px)}
+.alt h2{font-size:26px;margin-bottom:10px}
+.alt p{margin:0 0 10px}
+.ccard{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.ccard h3{font-size:18px;margin-bottom:8px}
+.ccard address{font-style:normal}
+.ccard a{color:inherit;text-decoration-color:var(--mint);text-decoration-thickness:2px;text-underline-offset:3px}
+.nb{white-space:nowrap}
+@media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band alt"><div class="wrap cols">
+  <div>
+    <h2>Questions?</h2>
+    <p>If you have questions about your documents or need help signing, give us a call or send us an email. We're happy to help.</p>
+  </div>
+  <div class="ccard">
+    <h3>Neat. CPA</h3>
+    <address>420 S. Howes Street, Suite B-200<br>Fort Collins, CO 80521</address>
+    <p style="margin-top:12px">Questions? Call us at <a class="nb" href="tel:+19704980101">970-498-0101</a><br>or email <a href="mailto:FrontDesk@Neat.cpa">FrontDesk@Neat.cpa</a></p>
+  </div>
+</div></section>
+
+<style>
+footer{color:var(--soft);font-size:14px;padding-block:22px}
+</style>
+<footer class="band"><div class="wrap">Neat, CPA LLC, Fort Collins, Colorado</div></footer>
+
+</body>
+</html>
