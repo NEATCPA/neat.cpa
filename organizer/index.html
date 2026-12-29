@@ -35,7 +35,7 @@ button:disabled{opacity:.5;cursor:default}
   <h1>Is the organizer not loading?</h1>
   <p>You can download it and fill it out on your computer instead.</p>
   <a class="b go" href="/2026-tax-organizer.pdf" download="2026 Tax Organizer - Neat CPA.pdf">Download the organizer</a>
-  <p>Open the downloaded file and type your answers. Before you close it, click the download or save icon and choose the copy with your changes.</p>
+  <p>Open the downloaded file and type your answers. Before you close it, save your answers using the small icon at the top right of the form: a down arrow in Chrome or a disk in Edge. If you are asked which copy, choose the one with your changes.</p>
   <p>Need help? Call us at 970-498-0101 or email <a href="mailto:FrontDesk@Neat.cpa">FrontDesk@Neat.cpa</a>.</p>
 </div><div id="viewer" class="pdfViewer"></div></div>
 <noscript><p style="padding:90px 20px">Please <a href="/2026-tax-organizer.pdf">download the organizer</a> instead.</p></noscript>
@@ -57,23 +57,36 @@ const viewer=new PDFViewer({container:$('wrap'),viewer:$('viewer'),eventBus:bus,
 links.setViewer(viewer);
 const scale=()=>{viewer.currentScaleValue=innerWidth<900?'page-width':'1.35'};
 bus.on('pagesinit',scale);let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;scale()}});
-let doc=null,dirty=false;
+let doc=null,dirty=false,changed=false;
 async function load(src){
   const d=await pdfjs.getDocument({...src,standardFontDataUrl:new URL('./standard_fonts/',import.meta.url).href}).promise;
   const old=doc;doc=d;dirty=false;viewer.setDocument(d);links.setDocument(d);if(old)old.loadingTask.destroy();
   $('save').disabled=false;window.organizerReady=true;$('help').style.display='none';return d;
 }
-$('viewer').addEventListener('input',()=>{dirty=true});$('viewer').addEventListener('change',()=>{dirty=true});
+for(const t of ['input','change'])$('viewer').addEventListener(t,()=>{dirty=changed=true});
 addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+const NAME='My 2026 Tax Organizer.pdf',NEXT=' To finish later, come back here and click Open a saved copy. When you are done, click Upload to Neat.';
 $('save').onclick=async()=>{
-  document.activeElement?.blur?.();$('save').disabled=true;msg('Saving…');
+  document.activeElement?.blur?.();$('save').disabled=true;
   try{
+    let handle=null;
+    if(window.showSaveFilePicker){
+      msg('Choose where to save your organizer.');
+      try{handle=await showSaveFilePicker({suggestedName:NAME,startIn:'downloads',types:[{description:'PDF',accept:{'application/pdf':['.pdf']}}]})}
+      catch(e){if(e.name==='AbortError'){msg('Your organizer was not saved. Click Save my answers to try again.');return}}
+    }
+    msg('Saving…');changed=false;
     const data=await doc.saveDocument();
-    const u=URL.createObjectURL(new Blob([data],{type:'application/pdf'})),a=document.createElement('a');
-    a.href=u;a.download='My 2026 Tax Organizer.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
-    dirty=false;msg('Saved to your Downloads folder as "My 2026 Tax Organizer." To finish later, come back here and click Open a saved copy. When you are done, click Upload to Neat.');
-  }catch(e){console.error(e);msg('We could not save your answers. Please try again, or call us at 970-498-0101.')}
-  $('save').disabled=false;
+    if(handle){
+      const w=await handle.createWritable();await w.write(data);await w.close();
+      if(!changed)dirty=false;msg('Saved as "'+handle.name+'" in the folder you chose.'+NEXT);
+    }else{
+      const u=URL.createObjectURL(new Blob([data],{type:'application/pdf'})),a=document.createElement('a');
+      a.href=u;a.download=NAME;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+      if(!changed)dirty=false;msg('Your browser is saving "My 2026 Tax Organizer." Please check your Downloads folder, or the folder you chose, to make sure it is there.'+NEXT);
+    }
+  }catch(e){console.error(e);dirty=true;msg('We could not save your answers. Please try again, or call us at 970-498-0101.')}
+  finally{$('save').disabled=false}
 };
 $('open').onclick=()=>{if(!dirty||confirm('You have answers that are not saved. Open a different copy anyway?'))$('file').click()};
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;msg('Opening…');
