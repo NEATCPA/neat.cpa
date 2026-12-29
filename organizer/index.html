@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>2026 Tax Organizer | Neat CPA</title>
+<link rel="stylesheet" href="pdf_viewer.css">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#e9e8e3;font-family:Montserrat,"Segoe UI",system-ui,sans-serif;color:#1c1c1a}
+header{position:fixed;inset:0 0 auto 0;z-index:10;background:#fff;border-bottom:1px solid #d9d7cf;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+header img{height:28px;margin-right:6px}
+button,.b{font-family:inherit;font-weight:600;font-size:15px;line-height:1.2;border:1.5px solid #1c1c1a;background:#fff;color:#1c1c1a;border-radius:8px;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-block}
+#save{background:#72fcde;border-color:#72fcde}#save:hover{background:#5beecd}
+button:focus-visible,.b:focus-visible{outline:3px solid #1c1c1a;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+#help{display:none;max-width:560px;margin:56px auto;background:#fff;border:1px solid #d9d7cf;border-radius:12px;padding:28px 30px;line-height:1.5}
+#help h1{font-size:22px;margin:0 0 10px}#help p{margin:0 0 14px}#help .go{background:#72fcde;border-color:#72fcde;margin:4px 0 16px}
+#msg{flex:1 1 220px;font-size:14px;line-height:1.35;margin:0}
+#wrap{position:absolute;inset:var(--top,64px) 0 0 0;overflow:auto;-webkit-overflow-scrolling:touch}
+.pdfViewer{--annotation-unfocused-field-background:none}
+.annotationLayer :is(input:not([type=checkbox]),textarea,select){background-color:#e3f7f1!important;background-image:none!important}
+.pdfViewer .page{border:0;margin:14px auto;box-shadow:0 1px 5px #0003}
+@media(max-width:640px){header{padding:8px 10px}header img{display:none}button,.b{padding:9px 10px;font-size:13.5px}#msg{flex-basis:100%;font-size:13px}}
+</style></head><body>
+<header>
+  <img src="/assets/logo-wordmark-dark.png" alt="Neat CPA">
+  <button id="save" disabled>Save my answers</button>
+  <button id="open">Open a saved copy</button>
+  <a class="b" href="https://www.encyro.com/neatcpa" target="_blank" rel="noopener">Upload to Neat</a>
+  <input id="file" type="file" accept="application/pdf,.pdf" hidden>
+  <p id="msg" role="status">Loading your organizer…</p>
+</header>
+<div id="wrap"><div id="help">
+  <h1>Is the organizer not loading?</h1>
+  <p>You can download it and fill it out on your computer instead.</p>
+  <a class="b go" href="/2026-tax-organizer.pdf" download="2026 Tax Organizer - Neat CPA.pdf">Download the organizer</a>
+  <p>Open the downloaded file and type your answers. Before you close it, click the download or save icon and choose the copy with your changes.</p>
+  <p>Need help? Call us at 970-498-0101 or email <a href="mailto:FrontDesk@Neat.cpa">FrontDesk@Neat.cpa</a>.</p>
+</div><div id="viewer" class="pdfViewer"></div></div>
+<noscript><p style="padding:90px 20px">Please <a href="/2026-tax-organizer.pdf">download the organizer</a> instead.</p></noscript>
+<script>
+var showHelp=function(){if(!window.organizerReady){document.getElementById('help').style.display='block';document.getElementById('msg').textContent='The organizer is taking longer than expected.';}};
+setTimeout(showHelp,8000);
+</script>
+<script type="module">
+import * as pdfjs from './pdf.min.mjs';
+globalThis.pdfjsLib=pdfjs;
+const {PDFViewer,EventBus,PDFLinkService}=await import('./pdf_viewer.mjs');
+pdfjs.GlobalWorkerOptions.workerSrc=new URL('./pdf.worker.min.mjs',import.meta.url).href;
+const $=i=>document.getElementById(i),msg=t=>$('msg').textContent=t;
+const HELP='Your answers are not saved automatically. Click Save my answers before you close this page.';
+const fit=()=>document.documentElement.style.setProperty('--top',document.querySelector('header').offsetHeight+'px');
+new ResizeObserver(fit).observe(document.querySelector('header'));fit();
+const bus=new EventBus(),links=new PDFLinkService({eventBus:bus,externalLinkTarget:2});
+const viewer=new PDFViewer({container:$('wrap'),viewer:$('viewer'),eventBus:bus,linkService:links,annotationMode:pdfjs.AnnotationMode.ENABLE_FORMS,annotationEditorMode:pdfjs.AnnotationEditorType.DISABLE});
+links.setViewer(viewer);
+const scale=()=>{viewer.currentScaleValue=innerWidth<900?'page-width':'1.35'};
+bus.on('pagesinit',scale);let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;scale()}});
+let doc=null,dirty=false;
+async function load(src){
+  const d=await pdfjs.getDocument({...src,standardFontDataUrl:new URL('./standard_fonts/',import.meta.url).href}).promise;
+  const old=doc;doc=d;dirty=false;viewer.setDocument(d);links.setDocument(d);if(old)old.loadingTask.destroy();
+  $('save').disabled=false;window.organizerReady=true;$('help').style.display='none';return d;
+}
+$('viewer').addEventListener('input',()=>{dirty=true});$('viewer').addEventListener('change',()=>{dirty=true});
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+$('save').onclick=async()=>{
+  document.activeElement?.blur?.();$('save').disabled=true;msg('Saving…');
+  try{
+    const data=await doc.saveDocument();
+    const u=URL.createObjectURL(new Blob([data],{type:'application/pdf'})),a=document.createElement('a');
+    a.href=u;a.download='My 2026 Tax Organizer.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+    dirty=false;msg('Saved to your Downloads folder as "My 2026 Tax Organizer." To finish later, come back here and click Open a saved copy. When you are done, click Upload to Neat.');
+  }catch(e){console.error(e);msg('We could not save your answers. Please try again, or call us at 970-498-0101.')}
+  $('save').disabled=false;
+};
+$('open').onclick=()=>{if(!dirty||confirm('You have answers that are not saved. Open a different copy anyway?'))$('file').click()};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;msg('Opening…');
+  try{const d=await load({data:new Uint8Array(await f.arrayBuffer())});const n=await d.getFieldObjects();
+    msg(n?'Your saved copy is open. '+HELP:'This copy cannot be edited, because it was printed to PDF. Please open the copy you saved with the Save my answers button.')}
+  catch(err){console.error(err);msg('We could not open that file. Please choose the organizer you saved.')}};
+try{await load({url:'/2026-tax-organizer.pdf'});msg(HELP)}catch(e){console.error(e);showHelp()}
+</script></body></html>
